@@ -15,7 +15,7 @@ Standard library only, Python 3.9+. Reads `platformio.ini`: `platform`, `framewo
 
 - It reads declared dependencies. It does not resolve transitive libraries, read `library.json` of each library, or inspect compiled binaries.
 - Ranges such as `^7.0.0` are reported as declared and flagged as not pinned. The exact version comes from your lock state, not from this tool.
-- `${common.lib_deps}`-style variable references are not expanded.
+- Only `${section.key}` references and `extends` are expanded; other PlatformIO macros are not.
 - No vulnerability matching. Feed the output to Grype, Dependency-Track or similar.
 - It does not make you CRA compliant. Check the result before you file it.
 

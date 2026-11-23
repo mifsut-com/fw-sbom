@@ -37,6 +37,23 @@ def read_ini(path):
     return cp
 
 
+VAR = re.compile(r"\$\{([^.}]+)\.([^}]+)\}")
+
+
+def expand(cp, section, key, depth=0):
+    """Value of `key` in `section`, following `extends` and expanding ${section.key}."""
+    if depth > 8 or not cp.has_section(section):
+        return ""
+    val = cp.get(section, key, fallback=None)
+    if val is None:
+        for parent in (cp.get(section, "extends", fallback="") or "").replace(",", " ").split():
+            val = expand(cp, parent, key, depth + 1)
+            if val:
+                break
+    val = val or ""
+    return VAR.sub(lambda m: expand(cp, m[1], m[2], depth + 1), val)
+
+
 def collect(cp):
     comps, seen = [], set()
 
@@ -51,18 +68,14 @@ def collect(cp):
         if not sec.startswith("env"):
             continue
         for k in ("platform", "framework", "board"):
-            vals = cp.get(sec, k, fallback=None)
-            if not vals and sec != "env":
-                vals = cp.get("env", k, fallback=None)
+            vals = expand(cp, sec, k) or (expand(cp, "env", k) if sec != "env" else "")
             for v in (vals or "").replace(",", "\n").split():
                 if k == "platform":
                     n, _, ver = v.partition("@")
                     add("platform", n.split("/")[-1], ver or None, owner=None)
                 elif k == "framework":
                     add("framework", v, None)
-        deps = cp.get(sec, "lib_deps", fallback="") or ""
-        if not deps and sec != "env":
-            deps = cp.get("env", "lib_deps", fallback="") or ""
+        deps = expand(cp, sec, "lib_deps") or (expand(cp, "env", "lib_deps") if sec != "env" else "")
         for line in deps.splitlines():
             d = parse_dep(line)
             if d:
@@ -82,6 +95,9 @@ def to_cyclonedx(comps, project):
         props = [{"name": "fw-sbom:kind", "value": c["kind"]}]
         if c["kind"] != "framework" and not exact(c["version"]):
             props.append({"name": "fw-sbom:version-pinned", "value": "false"})
+        gh = re.match(r"https?://github\.com/([^/]+)/([^/#]+?)(?:\.git)?/?$", c["source"] or "")
+        if gh and c["version"]:
+            item["purl"] = f"pkg:github/{gh[1]}/{gh[2]}@{c['version']}"
         if c["source"]:
             item["externalReferences"] = [{"type": "vcs", "url": c["source"]}]
         item["properties"] = props
