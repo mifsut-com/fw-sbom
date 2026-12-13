@@ -3,9 +3,9 @@
 SBOM, known vulnerabilities and evidence for the EU Cyber Resilience Act, for **ESP32 firmware** built with **PlatformIO / Arduino** or **ESP-IDF**.
 
 ```bash
-pip install fw-sbom            # or run python3 fw_sbom.py from a clone; standard library only
-fw-sbom path/to/project -o sbom.cdx.json                    # SBOM only, offline
-fw-sbom path/to/project --check --report cra-report.md      # + vulnerabilities and a report
+git clone https://github.com/mifsut-com/fw-sbom     # standard library only, nothing to install
+python3 fw-sbom/fw_sbom.py path/to/project -o sbom.cdx.json                 # SBOM only, offline
+python3 fw-sbom/fw_sbom.py path/to/project --check --report cra-report.md   # + vulnerabilities and a report
 ```
 
 Why: the CRA (Regulation (EU) 2024/2847, Annex I part II) requires manufacturers to document the components of their products in a machine-readable SBOM and to handle their vulnerabilities for the whole support period. Since 11 September 2026, actively exploited vulnerabilities must be reported within 24 hours (Art. 14). To do any of that you first need to know what is inside your firmware.
