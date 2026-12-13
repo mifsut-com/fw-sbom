@@ -1,0 +1,82 @@
+name: fw-sbom
+description: SBOM (CycloneDX), known vulnerabilities and a CRA report for ESP32 firmware (PlatformIO/Arduino and ESP-IDF)
+author: MIFSUT
+branding:
+  icon: shield
+  color: blue
+inputs:
+  project:
+    description: Folder with platformio.ini or dependencies.lock
+    default: "."
+  output:
+    description: CycloneDX JSON file to write
+    default: sbom.cdx.json
+  check:
+    description: Look up known vulnerabilities (NVD, Espressif advisories, OSV)
+    default: "true"
+  fail-on:
+    description: Fail if an undecided vulnerability is this severe or worse (low, medium, high, critical; empty = never)
+    default: ""
+  strict:
+    description: Fail if a dependency is declared without an exact version
+    default: "false"
+  report:
+    description: Markdown report for the CRA technical file (empty = none)
+    default: fw-sbom-report.md
+  lang:
+    description: Report language (en, es)
+    default: en
+  vex:
+    description: VEX file with your decisions (default fw-sbom.vex.json in the project, if present)
+    default: ""
+  upload:
+    description: Upload the SBOM and the report as a workflow artifact
+    default: "true"
+outputs:
+  sbom:
+    description: Path of the CycloneDX file
+    value: ${{ inputs.output }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Cache vulnerability data
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/fw-sbom
+        key: fw-sbom-${{ github.run_id }}
+        restore-keys: fw-sbom-
+    - name: Run fw-sbom
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        INPUT_PROJECT: ${{ inputs.project }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_CHECK: ${{ inputs.check }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_REPORT: ${{ inputs.report }}
+        INPUT_LANG: ${{ inputs.lang }}
+        INPUT_VEX: ${{ inputs.vex }}
+      run: |
+        args=("$INPUT_PROJECT" -o "$INPUT_OUTPUT" --lang "$INPUT_LANG")
+        [ "$INPUT_CHECK" = "true" ] && args+=(--check)
+        [ -n "$INPUT_FAIL_ON" ] && args+=(--fail-on "$INPUT_FAIL_ON")
+        [ "$INPUT_STRICT" = "true" ] && args+=(--strict)
+        [ -n "$INPUT_REPORT" ] && args+=(--report "$INPUT_REPORT")
+        [ -n "$INPUT_VEX" ] && args+=(--vex "$INPUT_VEX")
+        python3 "${{ github.action_path }}/fw_sbom.py" "${args[@]}"
+    - name: Add report to the job summary
+      if: always() && inputs.report != ''
+      shell: bash
+      run: '[ -f "${{ inputs.report }}" ] && cat "${{ inputs.report }}" >> "$GITHUB_STEP_SUMMARY" || true'
+    - uses: actions/upload-artifact@v4
+      if: always() && inputs.upload == 'true'
+      with:
+        name: fw-sbom
+        path: |
+          ${{ inputs.output }}
+          ${{ inputs.report }}
+        if-no-files-found: ignore

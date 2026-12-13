@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fw-sbom"
+dynamic = ["version"]
+description = "SBOM (CycloneDX), known vulnerabilities and CRA evidence for ESP32 firmware: PlatformIO/Arduino and ESP-IDF"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "MIFSUT", email = "hola@mifsut.com" }]
+keywords = ["sbom", "cyclonedx", "esp32", "platformio", "esp-idf", "cyber-resilience-act", "cra", "vex", "firmware"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+  "Topic :: Software Development :: Embedded Systems",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/mifsut-com/fw-sbom"
+Guide = "https://mifsut.com/guias/cra-firmware-esp32/"
+
+[project.scripts]
+fw-sbom = "fwsbom.cli:main"
+
+[tool.setuptools]
+packages = ["fwsbom"]
+
+[tool.setuptools.dynamic]
+version = { attr = "fwsbom.__version__" }
+
+[tool.setuptools.package-data]
+fwsbom = ["data/*.json"]

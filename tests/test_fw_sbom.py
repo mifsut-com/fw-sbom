@@ -32,7 +32,7 @@ def test_variables_and_extends(tmp_path):
     names = {c["name"]: c for c in bom["components"]}
     assert names["PubSubClient"]["version"] == "2.8.0"
     assert names["ArduinoJson"]["version"] == "7.0.4"
-    assert "arduino" in names
+    assert "arduino-esp32" in names  # v2: the framework is resolved to the real core
 
 def test_github_purl():
     bom = json.loads(run(str(ROOT / "examples")).stdout)
