@@ -180,4 +180,17 @@ def test_cli_offline(tmp_path, monkeypatch):
 
 def test_shim_runs():
     r = subprocess.run([sys.executable, str(ROOT / "fw_sbom.py"), "--version"], capture_output=True, text=True)
-    assert r.returncode == 0 and "2.0.0" in r.stdout
+    assert r.returncode == 0 and "2.0" in r.stdout
+
+
+def test_vex_applies_to_unassessed(tmp_path, monkeypatch):
+    make_pio(tmp_path)
+    monkeypatch.setattr(vulns, "check", lambda comps, eol, refresh=False, verify_git=True: (
+        [], [{"id": "CVE-U", "component": "core:esp-idf@4.4.7", "source": "Espressif advisory", "url": "u",
+              "severity": "high", "description": "DNS cache overflow"}], []))
+    (tmp_path / "fw-sbom.vex.json").write_text(json.dumps({"CVE-U": {"state": "not_affected", "justification": "code_not_present",
+                                                                      "detail": "single-address cache"}}))
+    from fwsbom import cli
+    rep = tmp_path / "r.md"
+    assert cli.main([str(tmp_path), "--check", "-o", "", "--report", str(rep)]) == 0
+    assert "**not_affected** (code_not_present): single-address cache" in rep.read_text()

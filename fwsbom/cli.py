@@ -104,6 +104,10 @@ def main(argv=None):
             print(f"error: {vex_path} not found", file=sys.stderr)
             return 2
         vexmod.analyse(findings, decisions, sugg)
+        for u in unassessed:  # the manufacturer can also decide on advisories the vendor did not assess
+            e = decisions.get(u["id"])
+            if e and vexmod.applies(e, u):
+                u["analysis"] = {k: v for k, v in e.items() if v and k != "component"}
         for u in unassessed:
             if u.get("suggestion"):
                 s = u["suggestion"]
@@ -131,16 +135,19 @@ def main(argv=None):
     code = 1 if (a.strict and loose) else 0
     if findings is not None:
         open_ = [f for f in findings if f["analysis"]["state"] in ("in_triage", "exploitable")]
-        print(f"{len(findings)} known vulnerabilities: {len(open_)} to decide, "
-              f"{len(findings) - len(open_)} decided or dismissed; {len(unassessed)} vendor advisories not assessed for this version",
-              file=sys.stderr)
+        expl = sum(f["analysis"]["state"] == "exploitable" for f in findings)
+        un_dec = sum("analysis" in u for u in unassessed)
+        print(f"{len(findings)} known vulnerabilities: {len(open_) - expl} to decide, {expl} exploitable, "
+              f"{len(findings) - len(open_)} not affected or dismissed; {len(unassessed)} vendor advisories not assessed "
+              f"for this version ({un_dec} decided in the VEX file)", file=sys.stderr)
         for e in errors:
             print(f"warning: source unavailable: {e}", file=sys.stderr)
         if a.fail_on:
             lim = SEVERITY.index(a.fail_on)
             bad = [f for f in open_ if f.get("severity") in SEVERITY and SEVERITY.index(f["severity"]) >= lim]
             if bad:
-                print(f"fail: {len(bad)} undecided at {a.fail_on} or above: {', '.join(f['id'] for f in bad[:10])}", file=sys.stderr)
+                print(f"fail: {len(bad)} open (to decide or exploitable) at {a.fail_on} or above: "
+                      f"{', '.join(f['id'] for f in bad[:10])}", file=sys.stderr)
                 code = 1
             if errors:
                 code = code or 3

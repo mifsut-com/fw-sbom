@@ -143,7 +143,9 @@ def render(project, comps, findings, unassessed, notes, sources, lang="es", map_
     L += ["", f"## {t['notaff']}", ""] + vtable(notaff, lambda f: f"{f['analysis'].get('justification') or ''}: {f['analysis'].get('detail') or ''}")
     L += ["", f"## {t['fp']}", ""] + vtable(fp, lambda f: f["analysis"].get("detail") or "")
     L += ["", f"## {t['unassessed']}", "", t["unassessed_txt"], ""]
-    L += vtable(unassessed, lambda f: f"{f.get('source')}: {(f.get('description') or '')[:120]}")
+    L += vtable(unassessed, lambda f: (f"**{f['analysis']['state']}**" + (f" ({f['analysis']['justification']})" if f['analysis'].get('justification') else "")
+                                       + f": {f['analysis'].get('detail') or ''} — " if f.get("analysis") else "")
+                + f"{f.get('source')}: {(f.get('description') or '')[:120]}")
 
     status = {"sbom": "yes" if not loose else "partial",
               "triage": "yes" if not triage else "no",

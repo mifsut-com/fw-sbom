@@ -15,7 +15,7 @@ inputs:
     description: Look up known vulnerabilities (NVD, Espressif advisories, OSV)
     default: "true"
   fail-on:
-    description: Fail if an undecided vulnerability is this severe or worse (low, medium, high, critical; empty = never)
+    description: Fail if an open vulnerability (undecided or marked exploitable) is this severe or worse (low, medium, high, critical; empty = never)
     default: ""
   strict:
     description: Fail if a dependency is declared without an exact version

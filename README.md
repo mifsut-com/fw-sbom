@@ -42,7 +42,7 @@ Why: the CRA (Regulation (EU) 2024/2847, Annex I part II) requires manufacturers
 - uses: mifsut-com/fw-sbom@v2
   with:
     project: .
-    fail-on: high        # fail on undecided high/critical vulnerabilities
+    fail-on: high        # fail on open high/critical vulnerabilities
     report: fw-sbom-report.md
 ```
 
@@ -56,7 +56,7 @@ The SBOM and the report are uploaded as an artifact and the report is added to t
 | `--env NAME` | one PlatformIO environment |
 | `--strict` | exit 1 if a dependency has no exact version |
 | `--check` | look up known vulnerabilities |
-| `--fail-on SEV` | exit 1 if an undecided finding is `low`/`medium`/`high`/`critical` or worse (exit 3 if a source was unreachable) |
+| `--fail-on SEV` | exit 1 if an open finding (to decide, or marked `exploitable`) is `low`/`medium`/`high`/`critical` or worse (exit 3 if a source was unreachable) |
 | `--vex FILE`, `--vex-template FILE` | read your decisions / write a file to fill in |
 | `--report FILE`, `--lang en\|es` | CRA report |
 | `--core esp-idf=5.1.4` | force a core version that cannot be resolved |
@@ -78,4 +78,4 @@ The SBOM and the report are uploaded as an artifact and the report is added to t
 python3 -m pytest tests
 ```
 
-MIT. Made by [MIFSUT](https://mifsut.com). Free CRA classifier: [mifsut.com/cra](https://mifsut.com/cra). Guide: [CRA for ESP32 and PLC firmware](https://mifsut.com/guias/cra-firmware-esp32/) (Spanish).
+MIT. Made by [MIFSUT](https://mifsut.com) · [fw-sbom page and continuous monitoring waitlist](https://mifsut.com/fw-sbom/). Free CRA classifier: [mifsut.com/cra](https://mifsut.com/cra). Guide: [CRA for ESP32 and PLC firmware](https://mifsut.com/guias/cra-firmware-esp32/) (Spanish).
