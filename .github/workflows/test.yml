@@ -16,4 +16,4 @@ jobs:
       - uses: ./
         with:
           project: examples
-          report: fw-sbom-report.md
+          report: mifsut-scan-report.md

@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 def run(*args):
-    return subprocess.run([sys.executable, str(ROOT / "fw_sbom.py"), *args], capture_output=True, text=True)
+    return subprocess.run([sys.executable, str(ROOT / "scan.py"), *args], capture_output=True, text=True)
 
 def test_example():
     r = run(str(ROOT / "examples"))
@@ -11,8 +11,8 @@ def test_example():
     names = {c["name"]: c for c in bom["components"]}
     assert bom["specVersion"] == "1.5"
     assert names["PubSubClient"]["version"] == "2.8.0"
-    assert not any(p["name"] == "fw-sbom:version-pinned" for p in names["PubSubClient"]["properties"])
-    assert any(p["name"] == "fw-sbom:version-pinned" for p in names["ArduinoJson"]["properties"])
+    assert not any(p["name"] == "mifsut-scan:version-pinned" for p in names["PubSubClient"]["properties"])
+    assert any(p["name"] == "mifsut-scan:version-pinned" for p in names["ArduinoJson"]["properties"])
     assert names["espressif32"]["version"] == "6.9.0"
     assert names["ESPAsyncWebServer"]["version"] == "f71e3d4"
     assert "not pinned" in r.stderr

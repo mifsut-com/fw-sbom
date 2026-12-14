@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "fw-sbom"
+name = "mifsut-scan"
 dynamic = ["version"]
 description = "SBOM (CycloneDX), known vulnerabilities and CRA evidence for ESP32 firmware: PlatformIO/Arduino and ESP-IDF"
 readme = "README.md"
@@ -20,17 +20,17 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/mifsut-com/fw-sbom"
+Homepage = "https://github.com/mifsut-com/mifsut-scan"
 Guide = "https://mifsut.com/guias/cra-firmware-esp32/"
 
 [project.scripts]
-fw-sbom = "fwsbom.cli:main"
+mifsut-scan = "mifsut_scan.cli:main"
 
 [tool.setuptools]
-packages = ["fwsbom", "fwsbom.data"]
+packages = ["mifsut_scan", "mifsut_scan.data"]
 
 [tool.setuptools.dynamic]
-version = { attr = "fwsbom.__version__" }
+version = { attr = "mifsut_scan.__version__" }
 
 [tool.setuptools.package-data]
-"fwsbom.data" = ["*.json"]
+"mifsut_scan.data" = ["*.json"]

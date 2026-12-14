@@ -125,7 +125,7 @@ def core_components(core_entries, cmap=None, core_dir=None, overrides=None):
                     notes.append(f"[{env}] platform espressif32 not pinned ('{pspec or 'any'}'): pin it to know the core")
             pkgs = cmap["platforms"].get(pver.lstrip("v")) if pver else None
             if pver and pkgs is None:
-                notes.append(f"[{env}] espressif32 {pver} is not in the core map: update fw-sbom or use --core")
+                notes.append(f"[{env}] espressif32 {pver} is not in the core map: update mifsut-scan or use --core")
         platform_c = None
         board = e.get("board")
         chip = chip_of(board)

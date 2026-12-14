@@ -24,18 +24,18 @@ def component(c):
     if c.source:
         item["externalReferences"] = [{"type": "vcs" if "components.espressif" not in c.source else "distribution",
                                        "url": c.source}]
-    props = [{"name": "fw-sbom:kind", "value": c.kind},
-             {"name": "fw-sbom:origin", "value": c.origin}]
+    props = [{"name": "mifsut-scan:kind", "value": c.kind},
+             {"name": "mifsut-scan:origin", "value": c.origin}]
     if c.declared and c.declared != c.version:
-        props.append({"name": "fw-sbom:declared", "value": c.declared})
+        props.append({"name": "mifsut-scan:declared", "value": c.declared})
     if c.kind in ("library", "component", "platform") and not c.declared_pinned:
-        props.append({"name": "fw-sbom:version-pinned", "value": "false"})
+        props.append({"name": "mifsut-scan:version-pinned", "value": "false"})
     if c.transitive:
-        props.append({"name": "fw-sbom:transitive", "value": "true"})
+        props.append({"name": "mifsut-scan:transitive", "value": "true"})
     if c.envs:
-        props.append({"name": "fw-sbom:environments", "value": ",".join(sorted(c.envs))})
+        props.append({"name": "mifsut-scan:environments", "value": ",".join(sorted(c.envs))})
     if c.note:
-        props.append({"name": "fw-sbom:note", "value": c.note})
+        props.append({"name": "mifsut-scan:note", "value": c.note})
     item["properties"] = props
     return item
 
@@ -83,9 +83,9 @@ def bom(project, comps, findings=None, notes=None):
         "metadata": {
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
             "component": {"type": "firmware", "bom-ref": f"firmware:{project}", "name": project},
-            "tools": {"components": [{"type": "application", "name": "fw-sbom", "version": __version__,
-                                      "externalReferences": [{"type": "vcs", "url": "https://github.com/mifsut-com/fw-sbom"}]}]},
-            "properties": [{"name": "fw-sbom:note", "value": n} for n in (notes or [])],
+            "tools": {"components": [{"type": "application", "name": "mifsut-scan", "version": __version__,
+                                      "externalReferences": [{"type": "vcs", "url": "https://github.com/mifsut-com/mifsut-scan"}]}]},
+            "properties": [{"name": "mifsut-scan:note", "value": n} for n in (notes or [])],
         },
         "components": [component(c) for c in comps],
     }

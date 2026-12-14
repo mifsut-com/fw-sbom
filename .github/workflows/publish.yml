@@ -1,6 +1,6 @@
 # Publish to TestPyPI and then PyPI with Trusted Publishing (OIDC): no tokens stored anywhere.
 # Runs when a version tag (vX.Y.Z) is pushed. Requires a "pending publisher" on each index for
-# project fw-sbom, repository mifsut-com/fw-sbom, workflow publish.yml, environments testpypi / pypi.
+# project mifsut-scan, repository mifsut-com/mifsut-scan, workflow publish.yml, environments testpypi / pypi.
 name: publish
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
       - name: Tag matches the package version
         if: github.ref_type == 'tag'
         run: |
-          v=$(python -c "import fwsbom; print(fwsbom.__version__)")
+          v=$(python -c "import mifsut_scan; print(mifsut_scan.__version__)")
           [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "tag ${GITHUB_REF_NAME} != package $v"; exit 1; }
       - run: pip install build pytest && python -m pytest -q tests && python -m build
       - uses: actions/upload-artifact@v4

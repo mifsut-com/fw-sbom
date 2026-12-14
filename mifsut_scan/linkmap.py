@@ -1,7 +1,7 @@
 """Evidence from the linker map: which ESP-IDF parts really end up in the firmware.
 
 A CVE in the Bluetooth stack does not apply if not one byte of the Bluetooth libraries is linked.
-fw-sbom only SUGGESTS 'not_affected / code_not_present' with the byte count as evidence;
+mifsut-scan only SUGGESTS 'not_affected / code_not_present' with the byte count as evidence;
 a person confirms it in the VEX file.
 """
 import re

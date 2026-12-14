@@ -1,11 +1,13 @@
-# fw-sbom
+# MIFSUT Scan
+
+*Formerly `fw-sbom` (renamed in v3.0.0: command `mifsut-scan`, VEX file `mifsut-scan.vex.json`; the old VEX file name still works).*
 
 SBOM, known vulnerabilities and evidence for the EU Cyber Resilience Act, for **ESP32 firmware** built with **PlatformIO / Arduino** or **ESP-IDF**.
 
 ```bash
-git clone https://github.com/mifsut-com/fw-sbom     # standard library only, nothing to install
-python3 fw-sbom/fw_sbom.py path/to/project -o sbom.cdx.json                 # SBOM only, offline
-python3 fw-sbom/fw_sbom.py path/to/project --check --report cra-report.md   # + vulnerabilities and a report
+git clone https://github.com/mifsut-com/mifsut-scan     # standard library only, nothing to install
+python3 mifsut-scan/scan.py path/to/project -o sbom.cdx.json                 # SBOM only, offline
+python3 mifsut-scan/scan.py path/to/project --check --report cra-report.md   # + vulnerabilities and a report
 ```
 
 Why: the CRA (Regulation (EU) 2024/2847, Annex I part II) requires manufacturers to document the components of their products in a machine-readable SBOM and to handle their vulnerabilities for the whole support period. Since 11 September 2026, actively exploited vulnerabilities must be reported within 24 hours (Art. 14). To do any of that you first need to know what is inside your firmware.
@@ -14,7 +16,7 @@ Why: the CRA (Regulation (EU) 2024/2847, Annex I part II) requires manufacturers
 
 **Components** (CycloneDX 1.5, with the dependency graph):
 - `platformio.ini` (`platform`, `framework`, `lib_deps`, `extends`, `${section.key}`) and the **exact versions PlatformIO installed** in `.pio/libdeps`, including **transitive libraries** from each `library.json`.
-- **The Espressif core that ends up in the firmware:** PlatformIO platform → arduino-esp32 → ESP-IDF → mbedTLS / lwIP. For example, `espressif32@6.12.0` ships arduino-esp32 2.0.17, which is built on ESP-IDF 4.4.7 with mbedTLS 2.28.7 and lwIP 2.1.2. The mapping lives in `fwsbom/data/core_map.json` (generated from public release data by `tools/build_core_map.py`).
+- **The Espressif core that ends up in the firmware:** PlatformIO platform → arduino-esp32 → ESP-IDF → mbedTLS / lwIP. For example, `espressif32@6.12.0` ships arduino-esp32 2.0.17, which is built on ESP-IDF 4.4.7 with mbedTLS 2.28.7 and lwIP 2.1.2. The mapping lives in `mifsut_scan/data/core_map.json` (generated from public release data by `tools/build_core_map.py`).
 - **ESP-IDF projects** from `dependencies.lock` of the IDF Component Manager: no ESP-IDF install and no build needed, so it runs in any CI.
 - Dependencies declared without an exact version (`--strict` fails the build on them).
 
@@ -25,9 +27,9 @@ Why: the CRA (Regulation (EU) 2024/2847, Annex I part II) requires manufacturers
 - **Git history:** when OSV records the commit that fixed a CVE and that commit is already in your release tag, the finding is dismissed with that evidence (backported fixes). A fix commit that is *not* in the tag proves nothing (maintenance branches get cherry-picks), so those stay open.
 - **End of life:** warns when your ESP-IDF branch no longer gets security fixes from Espressif.
 
-**Evidence for "not affected"** from the linker map (`.pio/build/*/firmware.map` or `build/*.map`): fw-sbom counts the bytes each ESP-IDF library contributes to the image. A Bluetooth CVE in a firmware that links 0 bytes of the Bluetooth stack gets a *suggestion* of `not_affected / code_not_present`. A person confirms it; fw-sbom never decides for you.
+**Evidence for "not affected"** from the linker map (`.pio/build/*/firmware.map` or `build/*.map`): mifsut-scan counts the bytes each ESP-IDF library contributes to the image. A Bluetooth CVE in a firmware that links 0 bytes of the Bluetooth stack gets a *suggestion* of `not_affected / code_not_present`. A person confirms it; mifsut-scan never decides for you.
 
-**VEX:** your decisions live in `fw-sbom.vex.json` next to `platformio.ini` and go into the SBOM as CycloneDX `analysis`. Generate a template with `--vex-template fw-sbom.vex.json`:
+**VEX:** your decisions live in `mifsut-scan.vex.json` next to `platformio.ini` and go into the SBOM as CycloneDX `analysis`. Generate a template with `--vex-template mifsut-scan.vex.json`:
 
 ```json
 {"CVE-2025-27809": {"component": "mbedtls", "state": "not_affected",
@@ -39,11 +41,11 @@ Why: the CRA (Regulation (EU) 2024/2847, Annex I part II) requires manufacturers
 ## In CI (GitHub Actions)
 
 ```yaml
-- uses: mifsut-com/fw-sbom@v2
+- uses: mifsut-com/mifsut-scan@v3
   with:
     project: .
     fail-on: high        # fail on open high/critical vulnerabilities
-    report: fw-sbom-report.md
+    report: mifsut-scan-report.md
 ```
 
 The SBOM and the report are uploaded as an artifact and the report is added to the job summary.
@@ -78,4 +80,4 @@ The SBOM and the report are uploaded as an artifact and the report is added to t
 python3 -m pytest tests
 ```
 
-MIT. Made by [MIFSUT](https://mifsut.com) · [fw-sbom page and continuous monitoring waitlist](https://mifsut.com/fw-sbom/). Free CRA classifier: [mifsut.com/cra](https://mifsut.com/cra). Guide: [CRA for ESP32 and PLC firmware](https://mifsut.com/guias/cra-firmware-esp32/) (Spanish).
+MIT. Made by [MIFSUT](https://mifsut.com) · [mifsut-scan page and continuous monitoring waitlist](https://mifsut.com/mifsut-scan/). Free CRA classifier: [mifsut.com/cra](https://mifsut.com/cra). Guide: [CRA for ESP32 and PLC firmware](https://mifsut.com/guias/cra-firmware-esp32/) (Spanish).

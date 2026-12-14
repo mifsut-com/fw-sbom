@@ -1,6 +1,6 @@
 """VEX: the manufacturer's decision on each vulnerability ("affects us / does not, and why").
 
-Input file (fw-sbom.vex.json), either a CycloneDX document with `vulnerabilities[].analysis`
+Input file (mifsut-scan.vex.json), either a CycloneDX document with `vulnerabilities[].analysis`
 or the short form:
 
     {"CVE-2024-28960": {"state": "not_affected", "justification": "code_not_present",
@@ -60,9 +60,9 @@ def analyse(findings, vex, suggestions):
             f["analysis"]["by"] = "manufacturer (VEX file)"
         elif f.get("verdict") == "fixed-in-version":
             f["analysis"] = {"state": "false_positive", "detail": f["evidence"] + " (checked in git history)",
-                             "by": "fw-sbom (automatic)"}
+                             "by": "mifsut-scan (automatic)"}
         else:
-            f["analysis"] = {"state": "in_triage", "by": "fw-sbom"}
+            f["analysis"] = {"state": "in_triage", "by": "mifsut-scan"}
             s = suggestions.get((f["component"], f["id"]))
             if s:
                 f["analysis"]["suggestion"] = (
@@ -76,7 +76,7 @@ def template(findings):
     out = {"$comment": "Fill in state (not_affected, exploitable, resolved, in_triage, false_positive) "
                        "and, for not_affected, a justification. Keep it in the repo next to platformio.ini."}
     for f in findings:
-        if f["analysis"]["by"] != "fw-sbom":
+        if f["analysis"]["by"] != "mifsut-scan":
             continue
         name = f["component"].split(":", 1)[1].split("@")[0].split("/")[-1]
         hint = f["analysis"].get("suggestion")

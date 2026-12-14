@@ -1,4 +1,4 @@
-name: fw-sbom
+name: mifsut-scan
 description: SBOM (CycloneDX), known vulnerabilities and a CRA report for ESP32 firmware (PlatformIO/Arduino and ESP-IDF)
 author: MIFSUT
 branding:
@@ -22,12 +22,12 @@ inputs:
     default: "false"
   report:
     description: Markdown report for the CRA technical file (empty = none)
-    default: fw-sbom-report.md
+    default: mifsut-scan-report.md
   lang:
     description: Report language (en, es)
     default: en
   vex:
-    description: VEX file with your decisions (default fw-sbom.vex.json in the project, if present)
+    description: VEX file with your decisions (default mifsut-scan.vex.json in the project, if present)
     default: ""
   upload:
     description: Upload the SBOM and the report as a workflow artifact
@@ -45,10 +45,10 @@ runs:
     - name: Cache vulnerability data
       uses: actions/cache@v4
       with:
-        path: ~/.cache/fw-sbom
-        key: fw-sbom-${{ github.run_id }}
-        restore-keys: fw-sbom-
-    - name: Run fw-sbom
+        path: ~/.cache/mifsut-scan
+        key: mifsut-scan-${{ github.run_id }}
+        restore-keys: mifsut-scan-
+    - name: Run mifsut-scan
       shell: bash
       env:
         GITHUB_TOKEN: ${{ github.token }}
@@ -67,7 +67,7 @@ runs:
         [ "$INPUT_STRICT" = "true" ] && args+=(--strict)
         [ -n "$INPUT_REPORT" ] && args+=(--report "$INPUT_REPORT")
         [ -n "$INPUT_VEX" ] && args+=(--vex "$INPUT_VEX")
-        python3 "${{ github.action_path }}/fw_sbom.py" "${args[@]}"
+        python3 "${{ github.action_path }}/scan.py" "${args[@]}"
     - name: Add report to the job summary
       if: always() && inputs.report != ''
       shell: bash
@@ -75,7 +75,7 @@ runs:
     - uses: actions/upload-artifact@v4
       if: always() && inputs.upload == 'true'
       with:
-        name: fw-sbom
+        name: mifsut-scan
         path: |
           ${{ inputs.output }}
           ${{ inputs.report }}

@@ -1,6 +1,6 @@
 """Known vulnerabilities for the components: NVD (core), Espressif advisories (ESP-IDF), OSV (libraries).
 
-Network access only here. Responses are cached in ~/.cache/fw-sbom for 24 h.
+Network access only here. Responses are cached in ~/.cache/mifsut-scan for 24 h.
 Free sources only; set NVD_API_KEY to go faster (optional, free).
 """
 import hashlib, json, os, re, time, urllib.error, urllib.request
@@ -8,8 +8,8 @@ from pathlib import Path
 
 from .model import vcmp, vtuple
 
-UA = {"User-Agent": "fw-sbom (+https://github.com/mifsut-com/fw-sbom)"}
-CACHE = Path(os.environ.get("FW_SBOM_CACHE", Path.home() / ".cache" / "fw-sbom"))
+UA = {"User-Agent": "mifsut-scan (+https://github.com/mifsut-com/mifsut-scan)"}
+CACHE = Path(os.environ.get("MIFSUT_SCAN_CACHE") or os.environ.get("FW_SBOM_CACHE") or Path.home() / ".cache" / "mifsut-scan")
 TTL = 24 * 3600
 NVD = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 

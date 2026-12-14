@@ -1,4 +1,4 @@
-"""Command line: fw-sbom [project] [-o sbom.json] [--check] [--vex FILE] [--report report.md]."""
+"""Command line: mifsut-scan [project] [-o sbom.json] [--check] [--vex FILE] [--report report.md]."""
 import argparse, datetime, json, os, sys
 from pathlib import Path
 
@@ -46,7 +46,7 @@ def parse_core(values):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="fw-sbom", description="SBOM, known vulnerabilities and CRA evidence for ESP32 firmware "
+    ap = argparse.ArgumentParser(prog="mifsut-scan", description="SBOM, known vulnerabilities and CRA evidence for ESP32 firmware "
                                  "(PlatformIO/Arduino and ESP-IDF).")
     ap.add_argument("project", nargs="?", default=".", help="folder with platformio.ini or dependencies.lock")
     ap.add_argument("-o", "--output", default="-", help="CycloneDX JSON output (default stdout; '' to skip)")
@@ -54,7 +54,7 @@ def main(argv=None):
     ap.add_argument("--strict", action="store_true", help="exit 1 if a dependency is declared without an exact version")
     ap.add_argument("--check", action="store_true", help="look up known vulnerabilities (NVD, Espressif advisories, OSV)")
     ap.add_argument("--fail-on", choices=SEVERITY, help="with --check: exit 1 if an undecided vulnerability is this severe or worse")
-    ap.add_argument("--vex", help="VEX file with your decisions (default: fw-sbom.vex.json in the project, if present)")
+    ap.add_argument("--vex", help="VEX file with your decisions (default: mifsut-scan.vex.json in the project, if present)")
     ap.add_argument("--vex-template", help="write a VEX file to fill in with the open findings")
     ap.add_argument("--report", help="write a Markdown report for the CRA technical file")
     ap.add_argument("--lang", default="en", choices=["en", "es"], help="report language")
@@ -62,7 +62,7 @@ def main(argv=None):
     ap.add_argument("--map", help="linker map file (default: .pio/build/*/firmware.map or build/*.map)")
     ap.add_argument("--refresh", action="store_true", help="ignore the 24 h cache of vulnerability data")
     ap.add_argument("--no-git", action="store_true", help="do not check fix commits in git history")
-    ap.add_argument("--version", action="version", version=f"fw-sbom {__version__}")
+    ap.add_argument("--version", action="version", version=f"mifsut-scan {__version__}")
     a = ap.parse_args(argv)
 
     root = Path(a.project)
@@ -92,7 +92,9 @@ def main(argv=None):
                 sugg[(f["component"], f["id"])] = s
                 if f in unassessed:
                     f["suggestion"] = s
-        vex_path = Path(a.vex) if a.vex else root / "fw-sbom.vex.json"
+        vex_path = Path(a.vex) if a.vex else root / "mifsut-scan.vex.json"
+        if not a.vex and not vex_path.is_file() and (root / "fw-sbom.vex.json").is_file():
+            vex_path = root / "fw-sbom.vex.json"  # name used up to v2 (fw-sbom)
         decisions = {}
         if vex_path.is_file():
             try:

@@ -4,8 +4,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from fwsbom import core, cyclonedx, espidf, linkmap, platformio, report, vex, vulns  # noqa: E402
-from fwsbom.model import Component, exact, vcmp  # noqa: E402
+from mifsut_scan import core, cyclonedx, espidf, linkmap, platformio, report, vex, vulns  # noqa: E402
+from mifsut_scan.model import Component, exact, vcmp  # noqa: E402
 
 FIX = ROOT / "tests" / "fixtures"
 
@@ -152,7 +152,7 @@ def test_bom_and_report(tmp_path):
     cc, notes, _ = core.core_components(entries)
     f = [{"id": "CVE-A", "component": "core:mbedtls@2.28.7", "source": "NVD", "url": "u", "severity": "high", "score": 7.5,
           "method": "CVSS v31", "description": "x", "fixed": "2.28.8", "published": "2024-03-01",
-          "analysis": {"state": "in_triage", "by": "fw-sbom"}}]
+          "analysis": {"state": "in_triage", "by": "mifsut-scan"}}]
     doc = cyclonedx.bom("demo", comps + cc, f, notes)
     assert doc["specVersion"] == "1.5" and doc["vulnerabilities"][0]["ratings"][0]["method"] == "CVSSv31"
     refs = {c["bom-ref"] for c in doc["components"]}
@@ -166,7 +166,7 @@ def test_cli_offline(tmp_path, monkeypatch):
     monkeypatch.setattr(vulns, "check", lambda comps, eol, refresh=False, verify_git=True: (
         [{"id": "CVE-T", "component": "core:mbedtls@2.28.7", "source": "NVD", "url": "u", "severity": "critical",
           "score": 9.8, "description": "Mbed TLS TLS 1.2 handshake overflow", "fixed": None}], [], []))
-    from fwsbom import cli
+    from mifsut_scan import cli
     out = tmp_path / "sbom.json"
     rep = tmp_path / "r.md"
     code = cli.main([str(tmp_path), "--check", "-o", str(out), "--report", str(rep), "--fail-on", "high"])
@@ -174,13 +174,13 @@ def test_cli_offline(tmp_path, monkeypatch):
     doc = json.loads(out.read_text())
     v = doc["vulnerabilities"][0]
     assert v["analysis"]["state"] == "in_triage" and "code_not_present" in v["analysis"]["detail"]
-    (tmp_path / "fw-sbom.vex.json").write_text(json.dumps({"CVE-T": {"state": "not_affected", "justification": "code_not_present"}}))
+    (tmp_path / "mifsut-scan.vex.json").write_text(json.dumps({"CVE-T": {"state": "not_affected", "justification": "code_not_present"}}))
     assert cli.main([str(tmp_path), "--check", "-o", "", "--fail-on", "high"]) == 0
 
 
 def test_shim_runs():
-    r = subprocess.run([sys.executable, str(ROOT / "fw_sbom.py"), "--version"], capture_output=True, text=True)
-    assert r.returncode == 0 and "2.0" in r.stdout
+    r = subprocess.run([sys.executable, str(ROOT / "scan.py"), "--version"], capture_output=True, text=True)
+    assert r.returncode == 0 and "mifsut-scan 3." in r.stdout
 
 
 def test_vex_applies_to_unassessed(tmp_path, monkeypatch):
@@ -188,9 +188,19 @@ def test_vex_applies_to_unassessed(tmp_path, monkeypatch):
     monkeypatch.setattr(vulns, "check", lambda comps, eol, refresh=False, verify_git=True: (
         [], [{"id": "CVE-U", "component": "core:esp-idf@4.4.7", "source": "Espressif advisory", "url": "u",
               "severity": "high", "description": "DNS cache overflow"}], []))
-    (tmp_path / "fw-sbom.vex.json").write_text(json.dumps({"CVE-U": {"state": "not_affected", "justification": "code_not_present",
+    (tmp_path / "mifsut-scan.vex.json").write_text(json.dumps({"CVE-U": {"state": "not_affected", "justification": "code_not_present",
                                                                       "detail": "single-address cache"}}))
-    from fwsbom import cli
+    from mifsut_scan import cli
     rep = tmp_path / "r.md"
     assert cli.main([str(tmp_path), "--check", "-o", "", "--report", str(rep)]) == 0
     assert "**not_affected** (code_not_present): single-address cache" in rep.read_text()
+
+
+def test_old_vex_file_name_still_read(tmp_path, monkeypatch):
+    make_pio(tmp_path)
+    monkeypatch.setattr(vulns, "check", lambda comps, eol, refresh=False, verify_git=True: (
+        [{"id": "CVE-T", "component": "core:mbedtls@2.28.7", "source": "NVD", "url": "u", "severity": "high",
+          "score": 7.5, "description": "x", "fixed": None}], [], []))
+    (tmp_path / "fw-sbom.vex.json").write_text(json.dumps({"CVE-T": {"state": "not_affected", "justification": "code_not_present"}}))
+    from mifsut_scan import cli
+    assert cli.main([str(tmp_path), "--check", "-o", "", "--fail-on", "high"]) == 0

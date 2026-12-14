@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build fwsbom/data/core_map.json: what is inside each Espressif core release.
+"""Build mifsut_scan/data/core_map.json: what is inside each Espressif core release.
 
 Maps
   PlatformIO espressif32 platform version -> framework package specs
@@ -12,12 +12,12 @@ Uses public GitHub data only. Set GITHUB_TOKEN to avoid the 60 requests/hour lim
 import json, os, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "fwsbom" / "data" / "core_map.json"
+OUT = Path(__file__).resolve().parent.parent / "mifsut_scan" / "data" / "core_map.json"
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 
 
 def get(url, api=False):
-    req = urllib.request.Request(url, headers={"User-Agent": "fw-sbom-build"})
+    req = urllib.request.Request(url, headers={"User-Agent": "mifsut-scan-build"})
     if api and TOKEN:
         req.add_header("Authorization", f"Bearer {TOKEN}")
     for attempt in range(3):
