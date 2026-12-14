@@ -70,7 +70,7 @@ The SBOM and the report are uploaded as an artifact and the report is added to t
 - Arduino libraries rarely have CVE records; most real findings come from the Espressif core.
 - NVD ranges are sometimes wrong for maintenance branches (e.g. mbedTLS 2.28 LTS). That is why findings start *in triage* and the report says what was checked and how.
 - The linker map shows what is linked, not what is reachable at run time.
-- It helps you build the evidence; it does not make a product CRA compliant.
+- It helps you build the evidence; the assessment of the product remains yours.
 
 ## Test
 
