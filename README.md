@@ -5,10 +5,12 @@
 SBOM, known vulnerabilities and evidence for the EU Cyber Resilience Act, for **ESP32 firmware** built with **PlatformIO / Arduino** or **ESP-IDF**.
 
 ```bash
-git clone https://github.com/mifsut-com/mifsut-scan     # standard library only, nothing to install
-python3 mifsut-scan/scan.py path/to/project -o sbom.cdx.json                 # SBOM only, offline
-python3 mifsut-scan/scan.py path/to/project --check --report cra-report.md   # + vulnerabilities and a report
+pip install mifsut-scan==3.0.0                                  # standard library only, no dependencies
+mifsut-scan path/to/project -o sbom.cdx.json                    # SBOM only, offline
+mifsut-scan path/to/project --check --report cra-report.md      # + vulnerabilities and a report
 ```
+
+From a clone, without installing: `python3 mifsut-scan/scan.py path/to/project`.
 
 Why: the CRA (Regulation (EU) 2024/2847, Annex I part II) requires manufacturers to document the components of their products in a machine-readable SBOM and to handle their vulnerabilities for the whole support period. Since 11 September 2026, actively exploited vulnerabilities must be reported within 24 hours (Art. 14). To do any of that you first need to know what is inside your firmware.
 
